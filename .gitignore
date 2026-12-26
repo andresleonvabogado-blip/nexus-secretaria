@@ -1,0 +1,13 @@
+/salida/
+__pycache__/
+*.pyc
+*.db
+*.sqlite*
+*.nxv
+*.nxs
+.env
+*.log
+~$*
+
+/proyecto/
+*.zip

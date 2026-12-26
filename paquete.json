@@ -1,0 +1,26 @@
+{
+  "nombre": "Nexus-Secretaria-2.3.1-Local.html",
+  "version": "2.3.1",
+  "titulo": "Nexus Secretaría 2.3.1",
+  "js": [
+    "terceros/fflate.min.js",
+    "terceros/pdf-lib.min.js",
+    "terceros/tesseract.js.min.js",
+    "terceros/exceljs.min.js",
+    "terceros/papaparse.min.js",
+    "comun/motor.js",
+    "src/secretaria/app.js"
+  ],
+  "css": [
+    "src/secretaria/estilos.css"
+  ],
+  "recursos": {
+    "core": "recursos/tesseract-core-lstm.wasm.js",
+    "worker": "recursos/tesseract-worker.js",
+    "pdf": "recursos/pdf.min.mjs",
+    "pdfworker": "recursos/pdf.worker.min.mjs",
+    "spa": "recursos/spa.traineddata",
+    "examples": "recursos/Practica.zip"
+  },
+  "original": "85d66f4abd159f79ff33f6c9c4725fff8615126da9b22d77bc2ac9fc2d70ef75"
+}
