@@ -1,7 +1,7 @@
 {
-  "nombre": "Nexus-Secretaria-2.3.1-Local.html",
-  "version": "2.3.1",
-  "titulo": "Nexus Secretaría 2.3.1",
+  "nombre": "Nexus-Secretaria-2.4-Local.html",
+  "version": "2.4",
+  "titulo": "Nexus Secretaría 2.4",
   "js": [
     "terceros/fflate.min.js",
     "terceros/pdf-lib.min.js",
@@ -22,5 +22,5 @@
     "spa": "recursos/spa.traineddata",
     "examples": "recursos/Practica.zip"
   },
-  "original": "85d66f4abd159f79ff33f6c9c4725fff8615126da9b22d77bc2ac9fc2d70ef75"
+  "original": "dd7e269c82c62230f4bfc2a89a09a9f5b9e9b3901fef337b88d474dddf1da259"
 }

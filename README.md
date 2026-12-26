@@ -1,16 +1,21 @@
-# Nexus Secretaría 2.3.1
+# Nexus Secretaría 2.4
 
 Aplicación independiente para administrar una oficina en un computador. Funciona en el navegador sin conexión. Incorpora guías por sección y material ficticio de práctica.
 
-[**Descargar Secretaría para compartir**](https://github.com/andresleonvabogado-blip/nexus-secretaria/releases/download/v2.3.1/Nexus-Secretaria-2.3.1-Para-Enviar.zip) · [Código completo](https://github.com/andresleonvabogado-blip/nexus-secretaria/releases/download/v2.3.1/Nexus-Secretaria-2.3.1-Codigo.zip)
+[**Descargar Secretaría para compartir**](https://github.com/andresleonvabogado-blip/nexus-secretaria/releases/download/v2.4.0/Nexus-Secretaria-2.4-Para-Enviar.zip) · [Código completo](https://github.com/andresleonvabogado-blip/nexus-secretaria/releases/download/v2.4.0/Nexus-Secretaria-2.4-Codigo.zip)
 
-![Panel de Secretaría con información ficticia de la demostración](Secretaria.png)
+## Novedades de Secretaría 2.4
 
-Esta revisión unifica la versión de la pantalla de inicio, la barra lateral y Mi oficina. En la pantalla de acceso, abre **Cómo cambiar de versión sin perder datos** para consultar la migración con archivos NXS.
+- **Entrega de turno** filtra por responsable, área, fecha y prioridad. Revisa los pendientes sin asignar o en espera. Exporta un ZIP con un acta de Word y un Excel de dos hojas. Las casillas para incluir asuntos y responsables vienen desmarcadas. El ZIP de trabajo se descarga sin cifrar. Para compartir la aplicación utiliza el ZIP original.
+- **Foliar PDF** permite numerar desde cualquier folio, elegir el margen, omitir la portada y aplicar un sello. Revisa la copia generada. El sello es visual y no protege información ni sustituye una firma. Admite hasta 40 MiB y 400 páginas por documento.
+
+![Entrega de turno con datos ficticios](Entrega24.png)
+
+En la pantalla de acceso, abre **Cómo cambiar de versión sin perder datos** para consultar la migración con archivos NXS.
 
 ## Compartir la aplicación
 
-Reenvía el ZIP original de distribución. La otra persona debe pulsar **Extraer todo** y abrir **Nexus-Secretaria-2.3.1-Local.html** en Chrome o Edge desde una carpeta fija. Dentro del ZIP también hay un manual y una guía de inicio. No envíes tu frase secreta, copias NXS, documentos de clientes ni tu perfil del navegador. El HTML contiene el código, que puede ser consultado por la persona que lo recibe.
+Reenvía el ZIP original de distribución. La otra persona debe pulsar **Extraer todo** y abrir **Nexus-Secretaria-2.4-Local.html** en Chrome o Edge desde una carpeta fija. Dentro del ZIP también hay un manual y una guía de inicio. No envíes tu frase secreta, copias NXS, documentos de clientes ni tu perfil del navegador. El HTML contiene el código, que puede ser consultado por la persona que lo recibe.
 
 ## Primeros pasos
 
@@ -28,11 +33,13 @@ Abre src/secretaria en tu editor. Con Python 3.12 ejecuta `python construir.py -
 
 Se incluye una prueba con Playwright y Chromium en pruebas/acceso.py para verificar con dos perfiles la creación de oficina, el bloqueo, la versión visible y la demostración independiente. Configura CHROMIUM si usas un navegador local personalizado. La comprobación se realizó en Linux con Chromium. No sustituye una prueba en tu equipo ni una auditoría de seguridad independiente.
 
+Para probar las descargas de Word, Excel y PDF se incluye `pruebas/turno24.py`. Requiere Playwright, Chromium, PyMuPDF, python-docx y openpyxl. Coloca el ZIP Para Enviar en la carpeta de ejecución o señala su directorio con NEXUS_ZIPS.
+
 ## Trabajar desde la rama principal
 
 El repositorio muestra las fuentes de la interfaz local. La plantilla `index.html` requiere compilación. Para usar la aplicación de inmediato, elige la descarga de la parte superior.
 
-1. Descarga [**Nexus-Secretaria-2.3.1-Codigo.zip**](https://github.com/andresleonvabogado-blip/nexus-secretaria/releases/download/v2.3.1/Nexus-Secretaria-2.3.1-Codigo.zip) para obtener todas las dependencias, licencias y pruebas. Los archivos automáticos de GitHub con el nombre «Source code» corresponden al contenido de la rama en el momento de la etiqueta.
+1. Descarga [**Nexus-Secretaria-2.4-Codigo.zip**](https://github.com/andresleonvabogado-blip/nexus-secretaria/releases/download/v2.4.0/Nexus-Secretaria-2.4-Codigo.zip) para obtener todas las dependencias, licencias y pruebas. Los archivos automáticos de GitHub con el nombre «Source code» corresponden al contenido de la rama en el momento de la etiqueta.
 2. Si solo necesitas el proyecto completo de esa edición, extrae el ZIP de código y sigue las instrucciones de su README.
 3. Si editaste los archivos de esta rama, coloca el ZIP de código sin extraer junto a `preparar_proyecto.py`. Con Python 3.12, ejecuta en la carpeta del repositorio las siguientes órdenes.
 
@@ -46,5 +53,5 @@ La primera orden comprueba la huella del paquete y crea una carpeta nueva con la
 SHA-256 del ZIP de código
 
 ```text
-db49f83f60be5152fd11da2bb42c4bbfe454e2a3c55f020a3c4e780b9e201488
+694238a091805748bed00801838b7115234d0362d7fc7d8c506d4c5e5c421e34
 ```

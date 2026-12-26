@@ -7,8 +7,8 @@ import tempfile
 import zipfile
 
 BASE = Path(__file__).resolve().parent
-NOMBRE = "Nexus-Secretaria-2.3.1-Codigo.zip"
-HUELLA = "db49f83f60be5152fd11da2bb42c4bbfe454e2a3c55f020a3c4e780b9e201488"
+NOMBRE = "Nexus-Secretaria-2.4-Codigo.zip"
+HUELLA = "694238a091805748bed00801838b7115234d0362d7fc7d8c506d4c5e5c421e34"
 RAIZ = "nexus-secretaria"
 ARCHIVOS = {
     "app.js": "src/secretaria/app.js",

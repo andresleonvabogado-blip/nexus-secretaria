@@ -11,7 +11,8 @@ const id=()=>crypto.randomUUID(),clone=x=>JSON.parse(JSON.stringify(x));
 const paths={home:'M3 10 12 3l9 7v11h-7v-7h-4v7H3Z',inbox:'M3 5h18v14H3zM3 6l9 7 9-7',agenda:'M3 5h18v16H3ZM3 10h18M8 3v4m8-4v4M7 14h3m4 0h2m-9 3h2',tasks:'M9 4H4v17h16V9M8 11l4 4L22 3',people:'M8 3a4 4 0 1 1 0 8 4 4 0 1 1 0-8M2 21v-2a6 5 0 0 1 12 0v2M16 4a4 4 0 0 1 0 7m1 4a5 5 0 0 1 5 5',orders:'M3 7l9-4 9 4v11l-9 4-9-4ZM3 7l9 4 9-4m-9 4v11',staff:'M4 6h16v15H4zM8 6V3h8v3M4 13h16m-9 0v2h2v-2',money:'M3 6h18v14H3zM3 6l13-3v3m5 5h-6v4h6',word:'M5 3h10l4 4v14H5ZM14 3v6h5M9 12h6m-6 4h5',xls:'M3 4h18v16H3ZM3 9h18M3 14h18M9 9v11m6-11v11',letters:'M4 3h12v14H4ZM8 21h12V7M7 7h6m-6 4h5',pdf:'M3 8V3h6m6 0h6v5m0 8v5h-6m-6 0H3v-5m0-4h18',report:'M4 3v18h17M9 16v-5m5 5V6m5 10V9',plus:'M4 12h16m-8-8v16',menu:'M3 5h18v14H3ZM9 5v14',right:'M4 12h16m-6-6 6 6-6 6',down:'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',check:'M4 12l5 5L20 6',find:'M20 20l-5-5M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0'};
 const I=(k,n=18)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]||paths.word}"/></svg>`;
 Object.assign(paths,{routines:'M4 5h16M4 12h16M4 19h16M8 2v6m8 1v6M9 16v6',stock:'M3 3h18v5H3zM5 8v13h14V8m-9 4h4',accounts:'M5 3h14v18l-4-2-3 2-3-2-4 2zM9 8h6m-6 4h6',renewals:'M12 6v6l4 2M5 5a10 10 0 1 1-2 10M5 1v5h5'})
-const groups=[['Mi jornada',{home:'Hoy',board:'Tablero',inbox:'Correspondencia',agenda:'Agenda y actas',tasks:'Compromisos',people:'Directorio',routines:'Rutinas'}],['Ofimática',{xls:'Excel y CSV',letters:'Cartas en lote',word:'Word y correos',pdf:'PDF y escaneos'}],['Administración',{accounts:'Cuentas y abonos',stock:'Inventario',orders:'Pedidos',renewals:'Vencimientos',staff:'Ausencias',money:'Caja menor',report:'Informes'}]];
+paths.turno='M4 7h16l-4-4m4 4-4 4M20 17H4l4 4m-4-4 4-4';paths.folio='M5 3h10l4 4v14H5zM14 3v5h5M8 11h8M8 14h6M13 18h3';
+const groups=[['Mi jornada',{home:'Hoy',board:'Tablero',turno:'Entrega de turno',inbox:'Correspondencia',agenda:'Agenda y actas',tasks:'Compromisos',people:'Directorio',routines:'Rutinas'}],['Ofimática',{xls:'Excel y CSV',letters:'Cartas en lote',word:'Word y correos',pdf:'PDF y escaneos',folio:'Foliar PDF'}],['Administración',{accounts:'Cuentas y abonos',stock:'Inventario',orders:'Pedidos',renewals:'Vencimientos',staff:'Ausencias',money:'Caja menor',report:'Informes'}]];
 const titles=Object.assign({settings:'Mi oficina'},...groups.map(g=>g[1]));
 const sections={accounts:['Por cobrar','Por pagar'],renewals:['Contrato','Póliza','Licencia','Renovación','Garantía'],inbox:['Entrada','Salida','Llamada','Visita'],agenda:['Reunión','Cita'],tasks:['Tarea'],orders:['Pedido'],staff:['Vacaciones','Permiso','Incapacidad'],money:['Egreso','Ingreso']};
 const section=t=>Object.keys(sections).find(k=>sections[k].includes(t))||'tasks';
@@ -152,7 +153,7 @@ async function book(tabs){
   w.addRow(t.headers);for(let r of t.rows)w.addRow(r.map(x=>typeof x==='number'?x:String(x??'')));
   w.getRow(1).height=26;w.getRow(1).eachCell((c,j)=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF154856'}};c.alignment={vertical:'middle'};let col=w.getColumn(j);
    col.width=Math.min(48,Math.max(16,...[t.headers,...t.rows.slice(0,120)].map(r=>String(r[j-1]??'').length+4)));if(t.money?.includes(j-1))col.numFmt='"$" #,##0;[Red]-"$" #,##0'
-  });w.autoFilter={from:'A1',to:{row:1,column:t.headers.length}}
+  });w.autoFilter={from:'A1',to:{row:1+t.rows.length,column:t.headers.length}}
  }
  return new Uint8Array(await wb.xlsx.writeBuffer())
 }
@@ -224,7 +225,7 @@ async function handlePdf(op,a,f){
  }finally{await d.destroy()}
 }
 function board(){
- html('page',top('Tablero de vencimientos','Prioriza los compromisos abiertos. Pulsa una ficha para cambiar su fecha o estado.',row(button('brief','Reporte en Word','soft','','word'),addButton('Tarea','Crear tarea')))+
+ html('page',top('Tablero de vencimientos','Prioriza los compromisos abiertos. Pulsa una ficha para cambiar su fecha o estado.',row(go('turno','Entrega de turno'),button('brief','Reporte en Word','soft','','word'),addButton('Tarea','Crear tarea')))+
  '<article>'+row(field('boardQ','Buscar asunto, persona o código'),pick('boardWho','Responsable',[['','Todo el equipo'],...[...new Set(overview().current.map(r=>r.responsable).filter(Boolean))].sort()]),check('urgentOnly','Solo prioridad alta'))+'</article><div class="nx-board" id="lanes"></div>');
  for(let el of ['boardQ','boardWho','urgentOnly'])$(el).oninput=lanes;lanes()
 }
@@ -271,7 +272,7 @@ function nav(k,skip=false){
  if(!skip&&!discard())return;
  if(!skip&&dirty){if(screen==='word')compose=null;if(screen==='letters')batch=null}
  dirty=false;screen=k;scope='';logpage=0;chrome();walkThrough(k);$('page').scrollTop=0;
- if(k==='home')home();else if(sections[k])register();else ({board,stock:inventory,routines,people:directory,xls:excel,letters:merge,word:writer,pdf:pdfView,report:reports,settings:settings})[k]()
+ if(k==='home')home();else if(sections[k])register();else ({board,folio,turno,stock:inventory,routines,people:directory,xls:excel,letters:merge,word:writer,pdf:pdfView,report:reports,settings:settings})[k]()
 }
 const addButton=(key='',label='Nuevo registro')=>button('new',label,'primary',key,'plus');
 function overview(){
@@ -1240,6 +1241,160 @@ function walkThrough(k){
  paint()
 }
 
+
+function turno(){
+ const now=today(),source=overview().current;
+ const names=[...new Set(source.map(r=>String(r.responsable||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+ html('page',top('Entrega de turno','Prepara un acta de pendientes y una hoja de seguimiento para el relevo.',go('board','Abrir tablero'))+`
+ <div class="nt-card" id="nt-controls">
+ <div class="nf-hint">01 &nbsp; SELECCIONA LOS PENDIENTES</div>
+ <div class="nt-choices">${pick('nt-who','Responsable',[['all','Todo el equipo'],['none','Sin asignar'],...names.map((s,i)=>[String(i),s])])}
+ ${pick('nt-kind','Área',[['','Todas las áreas'],...Object.keys(sections).filter(x=>!['money','staff'].includes(x)).map(k=>[k,titles[k]])])}
+ ${field('nt-day','Hasta el día incluido',day(7),'date','min="'+now+'" max="9999-12-31" required')}</div>
+ <div class="row">${check('nt-late','Incluir vencidos',true)+check('nt-high','Solo prioridad alta')+check('nt-missing','Solo sin asignar o en espera')}</div>
+ <div class="nf-hint">02 &nbsp; DATOS DEL INFORME</div>
+ <div class="row">${check('nt-subject','Incluir asuntos')+check('nt-names','Incluir responsables')}</div>
+ <small>Por defecto se omiten los asuntos y los nombres. Se excluyen los campos de contacto, notas e importes, así como ausencias y caja menor. El ZIP se descarga sin cifrar. Revisa las referencias antes de compartirlo.</small>
+ </div>
+ <div class="nt-summary" id="nt-stats" aria-live="polite"></div>
+ <div class="nt-card"><div class="between"><div><h2>Vista previa</h2><small id="nt-tip"></small></div><button class="primary" id="nt-save">${I('word')} Descargar Word y Excel</button></div>
+ <div id="nt-list"></div><div class="row"><button id="nt-prev">Anterior</button><small id="nt-page"></small><button id="nt-next">Siguiente</button></div>
+ <small>Se toman los registros abiertos del tablero. En citas se usa la fecha de la cita. En los demás se usa la fecha de vencimiento. Por completar cuenta los pendientes sin responsable o en espera.</small></div>`);
+ let pos=0,prepared=null;
+ const gaps=r=>[!String(r.responsable||'').trim()?'Sin asignar':'',r.estado==='En espera'?'En espera':''].filter(Boolean).join(' · ');
+ function render(reset=true){
+  if(reset)pos=0;
+  const who=v('nt-who'),end=v('nt-day'),kind=v('nt-kind'),late=$('nt-late').checked,high=$('nt-high').checked,missing=$('nt-missing').checked,detail=$('nt-subject').checked,people=$('nt-names').checked,valid=$('nt-day').checkValidity()&&end.length===10;
+  const rows=valid?source.filter(r=>{
+   const date=due(r),name=String(r.responsable||'').trim();
+   return date<=end&&(date>=now||late)&&(!high||r.prioridad==='Alta')&&(!missing||gaps(r))&&(!kind||section(r.tipo)===kind)&&(who==='all'||(who==='none'?!name:names[+who]===name))
+  }).sort((a,b)=>due(a).localeCompare(due(b))||String(a.prioridad||'Normal').localeCompare(b.prioridad||'Normal')||a.codigo.localeCompare(b.codigo)):[];
+  const headers=['Fecha','Referencia','Tipo','Prioridad','Estado',...(detail?['Asunto']:[]),...(people?['Responsable']:[]),'Revisión'];
+  const cells=r=>[due(r),r.codigo,r.tipo,r.prioridad,r.estado,...(detail?[r.asunto]:[]),...(people?[String(r.responsable||'').trim()||'Sin asignar']:[]),gaps(r)||'—'];
+  const stats=[['Por entregar',rows.length],['Vencidos',rows.filter(r=>due(r)<now).length],['Prioridad alta',rows.filter(r=>r.prioridad==='Alta').length],['Por completar',rows.filter(gaps).length]];
+  html('nt-stats',stats.map(([label,n])=>`<div><small>${label}</small><b>${n}</b></div>`).join(''));
+  const limit=750,msg=!valid?'Selecciona una fecha desde hoy.':!rows.length?'No hay pendientes para estos filtros.':rows.length>limit?'Acota la selección a 750 pendientes para descargar el informe.':'La descarga incluye las '+rows.length+' filas seleccionadas.';
+  set('nt-tip',msg);$('nt-save').disabled=!rows.length||rows.length>limit;
+  html('nt-list',rows.length?table(headers,rows.slice(pos,pos+20).map(r=>cells(r).map(esc))):'');
+  $('nt-prev').disabled=!pos;$('nt-next').disabled=pos+20>=rows.length;
+  set('nt-page',rows.length?(pos+1)+'–'+Math.min(rows.length,pos+20)+' de '+rows.length:'0');
+  prepared={headers,rows,stats,cells,end,detail,people}
+ }
+ $('nt-controls').onchange=()=>render();$('nt-controls').oninput=e=>{if(e.target.id==='nt-day')render()};
+ $('nt-prev').onclick=()=>{pos=Math.max(0,pos-20);render(false)};$('nt-next').onclick=()=>{pos+=20;render(false)};
+ $('nt-save').onclick=async()=>{
+  render(false);if($('nt-save').disabled)return;
+  const {headers,rows,stats,cells,end,detail,people}=prepared;
+  if((detail||people)&&!confirm('Incluiste asuntos o responsables. Pueden contener datos personales. ¿Descargar el ZIP sin cifrar?'))return;
+  try{await task('Creando el acta y la hoja de seguimiento…',async()=>{
+   ok(rows.every(r=>(!detail||r.asunto.length<=8000)&&(!people||String(r.responsable||'').length<=500)&&r.codigo.length<=140)&&rows.reduce((n,r)=>n+(detail?r.asunto.length:0)+(people?String(r.responsable||'').length:0),0)<=700000,'Reduce la selección o desactiva los textos adicionales para generar la entrega.');
+   const label=demo?'DATOS FICTICIOS · ':'',title=label+'Entrega de turno',base='Corte del '+nice(now)+' · hasta el '+nice(end);
+   const body=[base,stats.map(([k,n])=>k+' · '+n).join('    '),'## Pendientes seleccionados'];
+   const data=rows.map(cells);
+   for(const [i,values] of data.entries()){
+    body.push((i+1)+'. '+values.slice(0,5).join(' · '));
+    const x=values.slice(5,-1);if(x.length)body.push(x.join(' · '));
+    if(values.at(-1)!=='—')body.push('Revisar · '+values.at(-1))
+   }
+   body.push('## Constancia de entrega','Observaciones __________________________________________','Entrega ___________________     Recibe ___________________');
+   const report=NX.word(title,body.join('\n'),'Nexus Secretaría');
+   const excel=await book([{name:'Pendientes',headers:[...headers,'Siguiente paso','Confirmado'],rows:data.map(c=>[...c,'',''])},{name:'Resumen',headers:[title,'Valor'],rows:[['Fecha del corte',now],['Hasta',end],...stats,['Asuntos',detail?'Sí':'No'],['Responsables',people?'Sí':'No']]}]);
+   if(!session||!online)return;
+   download(B(NX.zip({'Acta.docx':report,'Seguimiento.xlsx':excel}),'application/zip'),'Entrega-'+(demo?'Practica-':'')+now+'.zip');toast('Se generó la entrega con '+rows.length+' pendientes.')
+  })}catch(e){fail(e)}
+ };
+ render()
+}
+
+
+
+function folio(initial=null){
+ const mount=$('page'),heading=top,busyRun=task;
+ mount.innerHTML=heading('Foliar PDF','Numera un expediente o identifica sus copias con un sello opcional.')+`
+ <div class="nf-grid"><section class="nf-card" id="nf-options">
+ <div class="nf-hint">01 &nbsp; DOCUMENTO</div>
+ <label>PDF original · hasta 40 MiB y 400 páginas<input type="file" accept="application/pdf,.pdf" id="nf-file"></label>
+ <div id="nf-name" role="status"></div>
+ <div class="nf-hint">02 &nbsp; NUMERACIÓN</div>
+ <div class="nf-two"><label>Prefijo<input id="nf-prefix" value="Folio" maxlength="24"></label>
+ <label>Empezar en<input type="number" id="nf-start" min="1" max="999999" value="1" required></label>
+ <label>Ubicación<select id="nf-pos"><option value="br">Abajo a la derecha</option><option value="bc">Abajo al centro</option><option value="tr">Arriba a la derecha</option><option value="tl">Arriba a la izquierda</option><option value="none">Solo sello</option></select></label>
+ <label>Formato<select id="nf-format"><option value="4">0001</option><option value="3">001</option><option value="1">1</option></select></label></div>
+ <label class="nf-check"><input type="checkbox" id="nf-cover"> Dejar intacta la primera página</label>
+ <div class="nf-hint">03 &nbsp; SELLO DIAGONAL</div>
+ <label>Texto del sello<input id="nf-stamp" maxlength="30" placeholder="Sin sello"></label>
+ <div class="nf-picks">`+['BORRADOR','COPIA','CONFIDENCIAL',''].map(t=>`<button type="button" data-nstamp="${t}">${t||'Quitar'}</button>`).join('')+`</div>
+ </section><section class="nf-card nf-right"><div class="nf-hint">MUESTRA DE POSICIÓN</div>
+ <div class="nf-paper" aria-hidden="true"><div class="nf-lines"></div><b id="nf-mark"></b><span id="nf-num"></span></div>
+ <small id="nf-summary" aria-live="polite"></small>
+ <button class="primary" id="nf-save">Descargar copia PDF</button>
+ <small>La muestra es ilustrativa. Revisa los márgenes en el resultado. Se conserva el original. El sello es visual y no oculta datos. Evita modificar documentos con firma digital.</small>
+ <div id="nf-error" role="alert"></div></section></div>`;
+ const el=n=>$('nf-'+n),val=n=>el(n).value.trim();
+ let file=initial;
+ function preview(){
+  let no=val('pos')==='none';
+  for(const n of ['start','prefix','format'])el(n).disabled=no;
+  el('name').textContent=file?file.name+' · '+(file.size<1048576?Math.ceil(file.size/1024)+' KiB':(file.size/1048576).toFixed(2)+' MiB'):'Selecciona o arrastra un PDF.';
+  el('num').className='nf-'+val('pos');
+  el('num').textContent=no?'':number(0);
+  el('mark').textContent=val('stamp');
+  el('mark').className=val('stamp').length>14?'nf-tiny':(val('stamp').length>8?'nf-small':'');
+  el('summary').textContent=(el('cover').checked?'Desde la página 2':'Desde la página 1')+(no?' · Solo sello':' · '+number(0));
+  el('error').textContent='';
+ }
+ function number(i){return [val('prefix'),String(Number(val('start'))+i).padStart(+val('format'),'0')].filter(Boolean).join(' ')}
+ el('file').onchange=()=>{file=el('file').files[0];preview()};
+ mount.querySelector('.nf-grid').ondrop=e=>{e.preventDefault();e.stopPropagation();if(busy)return;if(e.dataTransfer.files.length!==1){el('error').textContent='Suelta un solo PDF.';return}el('file').value='';file=e.dataTransfer.files[0];preview()};
+ el('options').oninput=preview;el('options').onchange=preview;
+ el('options').querySelectorAll('[data-nstamp]').forEach(b=>b.onclick=()=>{el('stamp').value=b.dataset.nstamp;preview()});
+ preview();
+ el('save').onclick=async()=>{
+  try{
+   const stamp=val('stamp'),pos=val('pos'),offset=+el('cover').checked;
+   ok(file&&file.size&&/\.pdf$/i.test(file.name),'Elige un archivo PDF válido.');
+   ok(file.size<=40*1048576,'El PDF supera 40 MiB. Divide el archivo antes de foliarlo.');
+   ok(pos!=='none'?el('start').checkValidity():stamp,'Revisa el número inicial o escribe un sello si elegiste Solo sello.');
+   await busyRun('Preparando una copia del PDF…',async()=>{
+    
+    const {PDFDocument,StandardFonts,degrees,rgb}=window.PDFLib;
+    let pdf;
+    try{pdf=await PDFDocument.load(await file.arrayBuffer(),{updateMetadata:false,throwOnInvalidObject:true})}
+    catch(e){throw Error('No se pudo abrir. Revisa si el PDF está dañado o protegido con contraseña.')}
+    const count=pdf.getPageCount();
+    ok(count>offset,'No quedan páginas. Desmarca la opción de dejar intacta la primera.');
+    ok(count<=400,'Divide el documento en bloques de hasta 400 páginas.');
+    const font=await pdf.embedFont(StandardFonts.HelveticaBold);
+    try{font.encodeText((pos==='none'?'':number(0))+stamp)}catch{throw Error('Usa letras latinas, cifras y signos sencillos en el sello y el prefijo.')}
+    for(let i=offset;i<count;i++){
+     if(!online||!session)return;
+     const p=pdf.getPage(i),r=(p.getRotation().angle%360+360)%360;
+     const {x,y,width:w,height:h}=p.getCropBox(),W=r%180?h:w,H=r%180?w:h;
+     ok([0,90,180,270].includes(r)&&Math.min(W,H)>65,'La página '+(i+1)+' tiene un tamaño o giro no admitido.');
+     function xy(a,b){return r===90?{x:x+w-b,y:y+a}:r===180?{x:x+w-a,y:y+h-b}:r===270?{x:x+b,y:y+h-a}:{x:x+a,y:y+b}}
+     if(pos!=='none'){
+      const s=number(i-offset),size=Math.min(10,(W-32)/font.widthOfTextAtSize(s,1)),lw=font.widthOfTextAtSize(s,size);
+      ok(size>=5,'Acorta el prefijo para que quepa en la página '+(i+1)+'.');
+      p.drawText(s,{font,size,rotate:degrees(r),...xy(pos==='tl'?16:pos==='bc'?(W-lw)/2:W-lw-16,pos[0]==='b'?16:H-16-size),color:rgb(.07,.18,.24)})
+     }
+     if(stamp){
+      const size=Math.min(78,Math.min(W,H)*.81/font.widthOfTextAtSize(stamp,1),Math.min(W,H)*.16);
+      const a=Math.PI/6,b=font.widthOfTextAtSize(stamp,size)/2,c=.35*size;
+      p.drawText(stamp,{font,size,rotate:degrees(r+30),...xy(W/2-b*Math.cos(a)+c*Math.sin(a),H/2-b*Math.sin(a)-c*Math.cos(a)),opacity:.19,color:rgb(.08,.34,.4)})
+     }
+     if(i%12===11)await new Promise(resolve=>setTimeout(resolve,0));
+    }
+    const bytes=await pdf.save({updateFieldAppearances:false,objectsPerTick:48}),name=file.name.slice(0,-4).slice(0,110)+(pos==='none'?'-sellado.pdf':'-foliado.pdf');
+    if(!online||!session)return;
+    download(B(bytes,'application/pdf'),name);
+    toast('Copia lista · '+(count-offset)+(count-offset===1?' página procesada.':' páginas procesadas.'))
+   })
+  }catch(e){if(el('error'))el('error').textContent=e.message||'No se pudo procesar el PDF.'}
+ }
+}
+
+
+walkTopics.push(["turno", "Entrega de turno", "Entrega de turno", "Elige el responsable, el área y el último día que quieres incluir. Revisa si se incluyen los vencidos.|Comprueba las referencias. Por defecto se omiten asuntos y nombres. Para incluirlos, marca las casillas y revisa la vista previa.|Descarga el ZIP y abre Acta.docx y Seguimiento.xlsx. Verifica los totales y completa las columnas Siguiente paso y Confirmado. Los cambios en Excel son independientes.", "El ZIP de informes contiene datos de trabajo sin cifrar. Para que otra persona use la aplicación, comparte solo el ZIP original de distribución."],["folio", "Foliar PDF", "Foliar PDF", "Selecciona un PDF de hasta 40 MiB y 400 páginas. Para omitir la portada activa Dejar intacta la primera página.|Elige el número inicial, el prefijo y la ubicación. Para añadir únicamente la marca selecciona Solo sello y escribe el texto.|Pulsa Descargar copia PDF. Revisa la primera y la última página y comprueba que el sello y la numeración se lean bien.", "El sello visual se puede quitar y no protege información confidencial. La edición puede invalidar firmas digitales. Conserva el archivo original."]);
 const guide=makeGuide({sec:true,topics:walkTopics
 ,
  active:()=>!!session,current:()=>session?screen:'settings',label:k=>titles[k],
